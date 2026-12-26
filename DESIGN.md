@@ -332,7 +332,8 @@ flowchart LR
     - Exalted のカード 80 枚: `element` は `EXALTED` だけで、`elements` は `["EXALTED", "FIRE"]` など。Exalted のカードは他の元素も併せ持ち、プレイには両方が要る（`game-mechanics-special-elements.md` の Exalted 2・3）。`element` を渡すと Fire などの条件が抜けて誤答する。
     - マスタリー 4 枚: `element` は `NORM` で、`elements` は `[]`。マスタリーはプレイしない（`game-mechanics-mastery.md` の 3）ので、元素なしで正しい。
   - コストは `cost`（`{type, value}`）を使う。`cost_reserve` / `cost_memory` は X コストを `-1` で表し（`sidereal-spellshot` など）、そのまま渡すと「コスト −1」と誤答する。
-  - `legality` はフォーマット（STANDARD / PANTHEON / DRAFT）ごとの禁止で、149 枚にある。学習データの古い禁止リストで答えさせないために残す。
+  - `legality` はフォーマット（STANDARD / PANTHEON / DRAFT）ごとの禁止で、178 枚にある。学習データの古い禁止リストで答えさせないために残す。
+    - 禁止は `{"limit": 0}` で来る。値が `null` のフォーマット（`dielectric-prelate` の `{"DRAFT": null}`）は制限が書かれていないものとみなし、キーごと落とす。
 - 捨てる列
   - `editions` / `result_editions`: 印刷ごとの情報（セット・レアリティ・画像・foil）で、応答の 9 割以上を占める。印刷面の効果テキストは 209 枚で上の `effect_raw` と違う（古い印刷や注釈文の省略。71 枚は ERRATA の裁定あり）。答えの根拠は `effect_raw` と裁定にする。
     - 両面カードの裏面だけは `editions[].other_orientations[]` から `back` として残す（`slug` から `effect_raw` までの列）。裏面は版ごとに繰り返し載り、中身が版で食い違えばどれを正とするか決められないので取得を止める。
@@ -377,10 +378,10 @@ flowchart LR
 - 修正は `build:index` で適用する。`data/` は取得した原本のままにし、何を直したかがコードを読めば分かるようにする。
 - 一覧に無い異常（参照先のカードが無い・リンク先の節が無いなど）が見つかったらビルドを止める。人が確かめて一覧に足してから、もう一度ビルドする。止まっても、動いているサーバーは前の索引のまま動き続ける。
 - 一覧の項目が当たらなくなったら（取得元で直った、または別の値に変わった）、その項目を名指ししてビルドを止める。後者を見逃さないため、人が確かめてから一覧から消す。
-- 2026-10 時点で一覧に入れるもの
+- 2026-12 時点で一覧に入れるもの
   - カード参照の slug `crystal-mastery` → `fractured-memories`（5 本。参照の `name` は `Fractured Memories` で、API に `crystal-mastery` は無く 404）。
-  - リンク先の節が無いリンク 3 本: `game-terms.md#negated`、`game-terms.md#have-gain-get-become-are`、`general-rules-card-characteristics/#changing-characteristics-type-overwriting-and-type-setting`。
-  - 効果テキストに当たっていない ERRATA（61 枚）。`card-text` として `src/build/domain/corrections/errata.ts` に置く。
+  - リンク先の節が無いリンク 4 本: `game-mechanics-counters.md#aria`、`game-terms.md#negated`、`game-terms.md#have-gain-get-become-are`、`general-rules-card-characteristics/#changing-characteristics-type-overwriting-and-type-setting`。
+  - 効果テキストに当たっていない ERRATA（62 枚）。`card-text` として `src/build/domain/corrections/errata.ts` に置く。
   - 題が空の ERRATA 1 件（`archon-broadsword`）。`ruling-title` で題を直す。
 - ERRATA を効果テキストに当てる
   - API の効果テキスト（`effect_raw`）は、ERRATA を反映済みのカードと未反映のカードが混ざっている。未反映のまま出すと、モデルが直す前の文面を引用する。
@@ -389,7 +390,7 @@ flowchart LR
     - 語を消す ERRATA（`sacrifice another ally you control. -> sacrifice another ally.`）は、当てたあとも右側が左側の中に見つかるので、左側が残っているかだけで決める。
     - 大文字小文字だけを変える ERRATA（`Token -> token`）は、大文字小文字を区別して比べる。
     - 両面カードは裏面の効果テキストも確かめる。裁定は表に付くが、裏面の文を直すもの（`fabled-sapphire-fatestone` の `+X life -> +X♥`）や両面に同じ文があるもの（`huaji-of-heavens-rise` の `can attack using -> wield`。裏面の slug `huaji-of-abyssal-fall` に `card-text` を置く）がある。
-    - `♥` は `LIFE` と読む。効果テキストはアイコンを `POWER`・`LIFE` と書く。
+    - `♥` は `LIFE`、`[POWER]` は `POWER` と読む。効果テキストはアイコンを `POWER`・`LIFE` と書く。
     - 矢印の無い ERRATA（直した後の文全体を書いたもの、`Added 'Specter' subtype.` など）は、どこを直すかが決まらないので確かめない。2026-10 時点の 10 件は、効果テキストか API の列に当たっていることを人が確かめた。
   - 題が空の `archon-broadsword#ruling:2026-08-16:1` は、`ruling-title` で題を `ERRATA` に直す。題が空で矢印のある裁定をすべて ERRATA にする規則は採らない。普通の裁定が矢印を含むと、検索から消える。
   - Type・cost・speed を直す ERRATA は API の列に反映済みなので扱わない。
@@ -488,7 +489,7 @@ erDiagram
 - 外部キーの制約を付ける。参照先が無い行は「データの誤りの修正」で直すか、ビルドを止める。
 - 両面カードの裏面（22 枚）は、自分の slug で `card` の 1 行にし、`front_slug` で表を指す。`search_cards` の種別・ステータスの条件と全文検索、`find_cards` の名前の照合が裏面にもそのまま当たる。「Seiryuu のパワーは？」に答えるため。
   - 裏面にしか無いサブタイプがある（`SHENJU` など 6 つ）。
-  - 裏面の行には表の `legality` を写す。API の裏面に禁止の列は無く、空のままだと表が禁止のカード（`fabled-azurite-fatestone`）の裏面だけが合法に見える。
+  - 裏面の行には表の `legality` を写す。API の裏面に禁止の列は無く、空のままだと表が禁止のカードの裏面だけが合法に見える。
   - `search_cards` の `legal_in`・`banned_in` は裏面を外す。デッキに入れるかを問う条件で、裏面はデッキに入らない。
   - 裁定と参照先は表の slug に付けたままにする。`get_card` は裏面の slug でも表の裁定と参照先を返す。
   - 採らなかった方法: 裏面を別テーブルに置き、表のカードに付属させる。デッキに入るカードだけが行になるが、種別・ステータスの条件を裏面に当てるには検索の SQL を 2 つのテーブルにまたがらせることになる。
@@ -574,7 +575,7 @@ graph DB は使わない。参照は最大 2 ホップで閉路が無く、結�
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `text`                                                              | 名前か効果テキストに全語を含む。総件数の意味を保つため、`search_rules` と違って全語 |
 | `type` / `subtype` / `class` / `element`                            | 値を 1 つ。大文字小文字を区別しない完全一致                                         |
-| `cost_type`                                                         | reserve / memory / none                                                             |
+| `cost_type`                                                         | reserve / memory / aria / none                                                      |
 | `cost` / `level` / `power` / `life` / `durability` の `_min` `_max` | 範囲。値を持たないカードは外れる                                                    |
 | `speed`                                                             | fast / slow                                                                         |
 | `legal_in` / `banned_in`                                            | STANDARD / PANTHEON / DRAFT                                                         |
@@ -604,13 +605,13 @@ graph DB は使わない。参照は最大 2 ホップで閉路が無く、結�
 
 ルール文書から原文を抜き出して作り、ビルドのたびに作り直す。手書きの要約にしない。概要の誤りはすべての回答に染みる。抜き出すページは `get_rules_page` と同じく条文から組み立てて引用 ID を付ける。手書きの部分は `src/server` に定数で置き、直すときに索引を作り直さずに済ませる。
 
-| 抜き出すページ                        | 大きさ | 分かること                                                 |
-| ------------------------------------- | ------ | ---------------------------------------------------------- |
-| `general-rules-objectives.md`         | 286    | 勝利条件                                                   |
-| `game-mechanics-turn-order/README.md` | 560    | フェイズの順番と、先攻・後攻が最初のターンに飛ばすフェイズ |
-| `general-rules-starting-the-game.md`  | 901    | ゲームの準備                                               |
-| `game-mechanics-game-zones/README.md` | 964    | 領域                                                       |
-| `general-rules-card-types/README.md`  | 117    | カード種別                                                 |
+| 抜き出すページ                              | 大きさ | 分かること                                                 |
+| ------------------------------------------- | ------ | ---------------------------------------------------------- |
+| `general-rules-objectives.md`               | 286    | 勝利条件                                                   |
+| `game-mechanics-turn-order/README.md`       | 560    | フェイズの順番と、先攻・後攻が最初のターンに飛ばすフェイズ |
+| `general-rules-starting-the-game/README.md` | 901    | ゲームの準備                                               |
+| `game-mechanics-game-zones/README.md`       | 964    | 領域                                                       |
+| `general-rules-card-types/README.md`        | 117    | カード種別                                                 |
 
 手書きするのは次のものだけ。手書きの行には調べる先（`get_term` の語、ページ ID・節 ID・条文 ID）を添え、それが索引にあることをテストで確かめる。
 

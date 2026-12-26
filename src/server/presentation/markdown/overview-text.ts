@@ -91,9 +91,9 @@ export const BASIC_TERMS: { term: string; definition: string; lookup: string }[]
     lookup: "`game-zones-memory`",
   },
   {
-    term: "Reserve cost / Memory cost",
+    term: "Reserve cost / Memory cost / Aria cost",
     definition:
-      "The two kinds of card costs. Main deck cards have reserve costs; material deck cards have memory costs.",
+      "The kinds of card costs. Main deck cards have reserve costs; material deck cards have memory costs; cards in the Song Deck have Aria costs, paid by removing Aria counters from your champion.",
     lookup: "`parts-of-a-card-cost`",
   },
   {
@@ -148,9 +148,9 @@ export const BASIC_TERMS: { term: string; definition: string; lookup: string }[]
 ];
 
 export const GAME_FLOW: string[] = [
-  "Setup: Each player has a main deck and a material deck. The material deck holds champions and regalia. Before the first turn each player reveals a Lv 0 champion from the material deck and puts it onto the field, and that champion's On Enter ability draws the starting hand (`general-rules-starting-the-game#Standard Games:6`). The rules documents do not give the starting hand size; it is written on the Lv 0 champion card (most say Draw seven cards).",
+  "Setup: Each player has a main deck and a material deck. The material deck holds champions and regalia. Before the first turn each player reveals a Lv 0 champion from the material deck and puts it onto the field, and that champion's On Enter ability draws the starting hand (`general-rules-starting-the-game#Standard Games:5`). The rules documents do not give the starting hand size; it is written on the Lv 0 champion card (most say Draw seven cards).",
   "Turn: Wake Up (wake up your rested objects, `turn-order-wake-up-phase`) → Materialize (you may materialize one champion or regalia from your material deck by paying its memory cost, `turn-order-materialize-phase`) → Recollection (return every card in your memory to your hand, `turn-order-recollection-phase`) → Draw (draw one card, `turn-order-draw-phase`) → Main (activate cards and attack; an attack starts a Combat phase, `turn-order-main-phase`) → End (damage on allies is removed, `turn-order-end-phase`, `game-mechanics-damage#General Rules:12`). On each player's first turn, Wake Up, Materialize and Recollection are skipped; in a two-player game the first player also skips Draw (`general-rules-starting-the-game#Standard Games - Turn One`).",
-  "Paying: Main deck cards cost reserve and material deck cards cost memory (`parts-of-a-card-cost#Cost:7`). Cards reserved from your hand into memory return to your hand at your next Recollection.",
+  "Paying: Main deck cards cost reserve and material deck cards cost memory (`parts-of-a-card-cost#General Rules:8`). Cards reserved from your hand into memory return to your hand at your next Recollection.",
   "Leveling: Materializing a champion one level higher than your champion on the field, meeting its lineage requirement, levels it up (`card-types-champion#General Rules:7`).",
   "Winning: Damage dealt to a champion stays as damage counters. When the counters reach the champion's life, the champion dies and its controller loses (`game-mechanics-counters#Damage:3`, `game-mechanics-damage#General Rules:13`). Other ways to win, lose or draw are listed in `general-rules-ending-the-game`.",
 ];

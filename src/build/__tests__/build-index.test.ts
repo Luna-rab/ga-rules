@@ -84,6 +84,8 @@ const SUMMARY = `# Table of contents
     * [Types of Effects - Continuous Effects](game-mechanics/game-mechanics-types-of-effects/types-of-effects-continuous-effects/README.md)
 * [Game Terms](glossary/game-terms.md)
 * [Game Mechanics - Mastery](game-mechanics/game-mechanics-mastery.md)
+* [Game Mechanics - Counters](game-mechanics/game-mechanics-counters.md)
+* [Playing Cards - Costs and Memory](game-mechanics/game-mechanics-playing-cards/playing-cards-costs-and-memory.md)
 `;
 
 const DAMAGE_PAGE = "rules/game-mechanics/game-mechanics-damage.md";
@@ -148,6 +150,14 @@ function putValidData(): void {
   put(
     "rules/game-mechanics/game-mechanics-mastery.md",
     "# Game Mechanics - Mastery\n\n#### General Rules\n\n1. Each page is a mastery, as shown below.\n",
+  );
+  put(
+    "rules/game-mechanics/game-mechanics-counters.md",
+    "# Game Mechanics - Counters\n\n#### General Rules\n\n1. Counters are placed on objects.\n",
+  );
+  put(
+    "rules/game-mechanics/game-mechanics-playing-cards/playing-cards-costs-and-memory.md",
+    "# Playing Cards - Costs and Memory\n\n#### General Rules\n\n1. Remove [Aria counters](../game-mechanics-counters.md#aria).\n",
   );
   put(DAMAGE_PAGE, DAMAGE_HEAD);
 }
@@ -344,6 +354,8 @@ describe("buildIndexFromFiles: 書いた index.sqlite の形", () => {
       },
       { page_id: "game-terms", parent_page_id: null, position: 9 },
       { page_id: "game-mechanics-mastery", parent_page_id: null, position: 10 },
+      { page_id: "game-mechanics-counters", parent_page_id: null, position: 11 },
+      { page_id: "playing-cards-costs-and-memory", parent_page_id: null, position: 12 },
     ]);
   });
 

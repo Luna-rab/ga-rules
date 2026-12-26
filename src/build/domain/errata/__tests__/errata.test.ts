@@ -109,6 +109,12 @@ describe("findPendingErrata", () => {
     expect(pending(effect, '"+X life" -> "+X♥"')).toHaveLength(expected);
   });
 
+  test("[POWER] は POWER と読む", () => {
+    const description = "this attack gets +3[POWER]. -> that attack gets +3[POWER].";
+    expect(pending("this attack gets +3POWER.", description)).toHaveLength(1);
+    expect(pending("that attack gets +3POWER.", description)).toHaveLength(0);
+  });
+
   test("題が ERRATA で始まらない裁定は見ない", () => {
     const out = findPendingErrata(
       [card("c", "attack using")],

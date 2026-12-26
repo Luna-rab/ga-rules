@@ -24,6 +24,18 @@ export const CardFaceSchema = z.object({
   effect_raw: z.string().nullable(),
 });
 
+// 禁止は { limit: 0 } で来る。値が null のフォーマット（dielectric-prelate の DRAFT）は制限が
+// 書かれていないだけなので、キーごと落として、キーの無いカードと同じに扱う。
+const LegalitySchema = z
+  .record(z.string(), z.object({ limit: z.number() }).nullable())
+  .nullable()
+  .transform((legality) => {
+    const limits = Object.entries(legality ?? {}).flatMap(([format, v]) =>
+      v === null ? [] : [[format, v] as const],
+    );
+    return limits.length === 0 ? null : Object.fromEntries(limits);
+  });
+
 export const CardSchema = CardFaceSchema.extend({
   rule: z
     .array(z.object({ title: z.string(), date_added: z.string(), description: z.string() }))
@@ -33,7 +45,7 @@ export const CardSchema = CardFaceSchema.extend({
       z.object({ kind: z.string(), name: z.string(), slug: z.string(), direction: z.string() }),
     )
     .nullable(),
-  legality: z.record(z.string(), z.object({ limit: z.number() })).nullable(),
+  legality: LegalitySchema,
   // 両面カードの裏面。片面のカードは null
   back: CardFaceSchema.nullable(),
 });

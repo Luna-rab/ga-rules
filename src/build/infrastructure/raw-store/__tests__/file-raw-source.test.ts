@@ -107,6 +107,15 @@ describe("readCards", () => {
     expect(await readCards(dataDir)).toEqual([doubleFaced]);
   });
 
+  test("legality の値が null のフォーマットは落とし、残りが無ければ legality を null にする", async () => {
+    put("cards/x.json", cardJson({ ...card, legality: { STANDARD: { limit: 0 }, DRAFT: null } }));
+    put("cards/y.json", cardJson({ ...card, slug: "y", legality: { DRAFT: null } }));
+
+    const cards = await readCards(dataDir);
+
+    expect(cards.map((c) => c.legality)).toEqual([{ STANDARD: { limit: 0 } }, null]);
+  });
+
   test("slug に大文字を含むと失敗する", async () => {
     put("cards/x.json", cardJson({ ...card, slug: "Merlin-Amethysts-Glow" }));
 

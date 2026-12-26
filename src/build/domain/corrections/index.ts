@@ -73,6 +73,13 @@ export const CORRECTIONS: readonly Correction[] = [
       "GitBook の壊れたリンク（/broken/pages/）。リンクの文字が characteristics なので、カードの特性のページの General Rules を指す",
   },
   {
+    kind: "rule-link",
+    path: "game-mechanics/game-mechanics-playing-cards/playing-cards-costs-and-memory.md",
+    from: "../game-mechanics-counters.md#aria",
+    to: { pageId: "game-mechanics-counters", sectionId: null },
+    reason: "カウンターのページに Aria の節が無い。ページ全体を指す",
+  },
+  {
     kind: "ruling-title",
     citeId: "archon-broadsword#ruling:2026-08-16:1",
     to: "ERRATA",

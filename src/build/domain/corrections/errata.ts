@@ -147,6 +147,11 @@ export const ERRATA_CORRECTIONS: readonly Correction[] = [
     "can wield Sword weapons",
   ),
   errata(
+    "heated-ravager#ruling:2026-12-18:1",
+    "The controller of the defending unit draws a card",
+    "Choose a defending player. That player draws a card",
+  ),
+  errata(
     "hemorrhaged-intimidation#ruling:2026-03-31:1",
     "The next card your opponent activates",
     "The next card that opponent activates",
@@ -185,6 +190,11 @@ export const ERRATA_CORRECTIONS: readonly Correction[] = [
     "luminous-quartz#ruling:2026-08-16:1",
     "can't be used for an attack.",
     "can't be wielded.",
+  ),
+  errata(
+    "mechanized-showdown#ruling:2026-12-01:1",
+    "can't attack champions.",
+    "can't declare attacks targeting champions.",
   ),
   errata(
     "mechanized-smasher#ruling:2026-08-16:1",
@@ -241,11 +251,6 @@ export const ERRATA_CORRECTIONS: readonly Correction[] = [
     "spirit-blade-infusion#ruling:2025-12-02:1",
     'POWER and "On Champion Hit:',
     'POWER and gains "On Champion Hit:',
-  ),
-  errata(
-    "tera-sight#ruling:2024-06-17:1",
-    "return a preserved card to your hand.",
-    "return a preserved card to its owner's hand.",
   ),
   errata(
     "invoke-dominance#ruling:2024-06-17:1",

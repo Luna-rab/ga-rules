@@ -49,7 +49,7 @@ describe("get_card: 両面カード", () => {
     expect(out.text).toContain("Empower X+2");
   });
 
-  test("裏面の slug では、表の名前と slug、表に付いた裁定・参照先・禁止を返す", () => {
+  test("裏面の slug では、表の名前と slug、表に付いた裁定・参照先を返す", () => {
     const out = run(["seiryuu-azure-dragon"]);
     expect(out.isError).toBeFalsy();
     expect(out.text).toContain(
@@ -57,7 +57,24 @@ describe("get_card: 両面カード", () => {
     );
     expect(out.text).toContain("[fabled-azurite-fatestone#ruling:2025-03-02:3]");
     expect(out.text).toContain("- Arcane Blast (arcane-blast) — GENERATE");
-    expect(out.text).toContain("STANDARD limit 0");
+  });
+
+  test("裏面の行に写した禁止を返す", () => {
+    // 禁止は改定で変わり、実データに表が禁止の両面カードがあるとは限らない
+    const dir = mkdtempSync(join(tmpdir(), "get-card-"));
+    const copy = join(dir, "index.sqlite");
+    copyFileSync(ctx.db.filename, copy);
+    try {
+      const db = new Database(copy);
+      db.run("UPDATE card SET legality = ? WHERE slug = 'seiryuu-azure-dragon'", [
+        '{"STANDARD":{"limit":0}}',
+      ]);
+      db.close();
+      const out = getCard.handler(openContext(copy), { slugs: ["seiryuu-azure-dragon"] });
+      expect(out.text).toContain("STANDARD limit 0");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test("表の裁定が裏面の名前に触れていても、ほかのカードの裁定として重ねて出さない", () => {

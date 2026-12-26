@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { openTestContext } from "../../../../__tests__/helpers/open-test-context";
+import { COST_TYPES } from "../../../../domain/card-query";
 import { searchCards } from "../search-cards";
 
 const ctx = openTestContext();
@@ -98,7 +99,7 @@ describe("search_cards: 値の誤り", () => {
 
   test("cost_type・speed・legal_in・banned_in の誤りは、その引数の正しい値の一覧を返す", () => {
     const cases: [Args, string[]][] = [
-      [{ cost_type: "mana" }, ["reserve", "memory", "none"]],
+      [{ cost_type: "mana" }, ["reserve", "memory", "aria", "none"]],
       [{ speed: "instant" }, ["fast", "slow"]],
       [{ legal_in: "MODERN" }, ["STANDARD", "PANTHEON", "DRAFT"]],
       [{ banned_in: "MODERN" }, ["STANDARD", "PANTHEON", "DRAFT"]],
@@ -155,7 +156,7 @@ describe("search_cards: 検索", () => {
     let exaltedChecked = 0;
     for (const type of types) {
       const ofType = cards(`EXISTS (SELECT 1 FROM json_each(card.types) WHERE value = '${type}')`);
-      for (const cost of ["reserve", "memory", "none"]) {
+      for (const cost of COST_TYPES) {
         const expected = cards(
           `EXISTS (SELECT 1 FROM json_each(card.elements) WHERE value = 'FIRE')
            AND EXISTS (SELECT 1 FROM json_each(card.types) WHERE value = '${type}')
@@ -173,13 +174,26 @@ describe("search_cards: 検索", () => {
     expect(exaltedChecked).toBeGreaterThan(0);
   });
 
-  test("class: MAGE は 20 行と総件数 419 を返し、名前順に並び、条件を足すよう促す", () => {
+  test("索引にあるコストの種別は、すべて cost_type で検索できる", () => {
+    const inIndex = ctx.db
+      .query("SELECT DISTINCT json_extract(cost, '$.type') AS value FROM card")
+      .all()
+      .map((r) => Value.parse(r).value);
+    expect(inIndex.length).toBeGreaterThan(0);
+    for (const cost of inIndex) {
+      const out = run({ cost_type: cost });
+      expect({ cost, isError: out.isError ?? false }).toEqual({ cost, isError: false });
+      expect(out.count).toBeGreaterThan(0);
+    }
+  });
+
+  test("class: MAGE は 20 行と総件数を返し、名前順に並び、条件を足すよう促す", () => {
     const mage = cards(inClass("MAGE"));
-    expect(mage.length).toBe(419);
+    expect(mage.length).toBeGreaterThan(20);
     const out = run({ class: "MAGE" });
     expect(out.isError).toBeFalsy();
     expect(out.count).toBe(20);
-    expect(hasNumber(out.text, 419)).toBe(true);
+    expect(hasNumber(out.text, mage.length)).toBe(true);
     expect(out.text).toMatch(/condition/i);
 
     const rows = linesOf(out.text).filter((l) => mage.some((c) => hasSlug(l, c.slug)));

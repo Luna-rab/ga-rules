@@ -14,11 +14,12 @@ export function parseErrata(description: string): Errata | null {
 
 // ERRATA の文面は効果テキストと書き方が揃っていない（’ と '、pay 2 と pay (2)、power と POWER、
 // 前後の引用符や「..」、♥ と LIFE）。比べる前に両方をこの形にそろえる。
-// 効果テキストはアイコンを POWER・LIFE と書くが、ERRATA には ♥ が 1 件ある（+X life -> +X♥）
+// 効果テキストはアイコンを POWER・LIFE と書くが、ERRATA には [POWER] や ♥（+X life -> +X♥）と書くものがある
 export function normalize(s: string, opts: { keepCase?: boolean } = {}): string {
   const quotes = s
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
+    .replace(/\[(POWER|LIFE)\]/g, "$1")
     .replaceAll("♥", "LIFE");
   return (opts.keepCase ? quotes : quotes.toLowerCase())
     .replace(/\((\d+|x)\)/gi, "$1")

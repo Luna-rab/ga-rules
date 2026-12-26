@@ -25,7 +25,7 @@ export type SearchCardsArgs = {
   durability_max?: number;
 };
 
-export const COST_TYPES = ["reserve", "memory", "none"];
+export const COST_TYPES = ["reserve", "memory", "aria", "none"];
 export const SPEEDS = ["fast", "slow"];
 export const FORMATS = ["STANDARD", "PANTHEON", "DRAFT"];
 
